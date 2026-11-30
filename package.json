@@ -50,6 +50,8 @@
     "docs:preview": "pnpm --filter docs run preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "release": "bumpp",
     "test": "vitest --no-isolate",
     "test:types": "tsc --noEmit"
@@ -73,6 +75,7 @@
     "bumpp": "^12.3.0",
     "eslint": "^10.15.0",
     "eslint-flat-config-utils": "^3.2.0",
+    "oxfmt": "^0.80.0",
     "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
     "unplugin-raw": "^0.8.0",

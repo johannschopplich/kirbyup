@@ -2,6 +2,7 @@
 
 `kirbyup.import` registers every component that matches a glob pattern. Names come from the file name, lowercased: `Foo.vue` becomes `foo`, `MyBlock.vue` becomes `myblock`.
 
+<!-- oxfmt-ignore-start -->
 <!-- eslint-skip -->
 
 ```js
@@ -20,6 +21,8 @@ window.panel.plugin('my/plugin', {
   blocks: kirbyup.import('./components/blocks/*.vue'), // [!code ++]
 })
 ```
+
+<!-- oxfmt-ignore-end -->
 
 The pattern is expanded at build time, so it has to be a string literal, relative to the file that calls it. Every matching file ends up in the bundle, and a dynamic string throws at runtime.
 
