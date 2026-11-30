@@ -15,16 +15,16 @@ export function resolveWatchPaths(
 ): string[] {
   const paths = (value ?? '')
     .split(',')
-    .map(path => path.trim())
-    .filter(path => path !== '')
+    .map((path) => path.trim())
+    .filter((path) => path !== '')
 
   if (!allowGlobs) {
-    const pattern = paths.find(path => GLOB_CHARACTERS.test(path))
+    const pattern = paths.find((path) => GLOB_CHARACTERS.test(path))
 
     if (pattern !== undefined) {
       throw new CliError(
-        `--watch-path takes files and folders, not patterns: ${pattern}\n`
-        + 'Name the folder instead – it is watched recursively.',
+        `--watch-path takes files and folders, not patterns: ${pattern}\n` +
+          'Name the folder instead – it is watched recursively.',
       )
     }
   }

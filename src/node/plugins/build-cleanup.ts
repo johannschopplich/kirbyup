@@ -38,13 +38,11 @@ export function kirbyupBuildCleanupPlugin(options: BuildOptions): Plugin {
       // A build without CSS removes the stylesheet an earlier one wrote, which
       // Kirby would still load.
       if (options.watch) {
-        if (!('index.dev.css' in bundle))
-          fs.rmSync(devStylesheetPath, { force: true })
+        if (!('index.dev.css' in bundle)) fs.rmSync(devStylesheetPath, { force: true })
         return
       }
 
-      if (!('index.css' in bundle))
-        fs.rmSync(stylesheetPath, { force: true })
+      if (!('index.css' in bundle)) fs.rmSync(stylesheetPath, { force: true })
       fs.rmSync(devIndexPath, { force: true })
       fs.rmSync(devStylesheetPath, { force: true })
     },

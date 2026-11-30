@@ -31,10 +31,10 @@ The Panel moves from Vue 2 to Vue 3, and fields replace sections. Kirby's [upgra
 
 ## Watch Paths Move to `--watch-path`
 
-| kirbyup 3 | kirbyup 4 |
-| --- | --- |
-| `--watch src --watch assets` | `--watch-path src,assets` |
-| `--watch "src/**/*.vue"` on a build | `--watch-path src` |
+| kirbyup 3                           | kirbyup 4                 |
+| ----------------------------------- | ------------------------- |
+| `--watch src --watch assets`        | `--watch-path src,assets` |
+| `--watch "src/**/*.vue"` on a build | `--watch-path src`        |
 
 `--watch-path` on `build` takes files and folders, not glob patterns. Folders are watched recursively, and a pattern is rejected instead of watching nothing. On `dev`, patterns still work.
 
@@ -90,11 +90,11 @@ kirbyuse 2 drops the re-exports and keeps the Kirby-specific parts. See the [kir
 
 kirbyuse 2 also drops these:
 
-| kirbyuse 1 | kirbyuse 2 |
-| --- | --- |
-| `isKirby4()`, `isKirby5()` | Removed, kirbyuse 2 runs on Kirby 6 only |
-| `useStore()` | `useContent()` |
-| `useSection()` | Removed, Kirby 6 has no sections |
-| `section` from `kirbyuse/props` | `field` |
-| `globalVue` | `import * as Vue from 'vue'` |
-| `kirbyuse/composables` | `kirbyuse` |
+| kirbyuse 1                      | kirbyuse 2                               |
+| ------------------------------- | ---------------------------------------- |
+| `isKirby4()`, `isKirby5()`      | Removed, kirbyuse 2 runs on Kirby 6 only |
+| `useStore()`                    | `useContent()`                           |
+| `useSection()`                  | Removed, Kirby 6 has no sections         |
+| `section` from `kirbyuse/props` | `field`                                  |
+| `globalVue`                     | `import * as Vue from 'vue'`             |
+| `kirbyuse/composables`          | `kirbyuse`                               |

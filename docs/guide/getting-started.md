@@ -24,9 +24,11 @@ Skip the setup with one of the starters:
 ```bash [pnpm]
 pnpm add -D kirbyup
 ```
+
 ```bash [npm]
 npm install -D kirbyup
 ```
+
 ```bash [yarn]
 yarn add -D kirbyup
 ```

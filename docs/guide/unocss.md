@@ -10,6 +10,7 @@ The [`unocss` starter](https://github.com/johannschopplich/kirbyup/tree/main/exa
 ```bash [pnpm]
 pnpm add -D unocss
 ```
+
 ```bash [npm]
 npm install -D unocss
 ```
@@ -39,9 +40,7 @@ import UnoCSS from 'unocss/vite'
 
 export default defineConfig({
   vite: {
-    plugins: [
-      UnoCSS()
-    ],
+    plugins: [UnoCSS()],
   },
 })
 ```

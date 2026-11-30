@@ -62,7 +62,9 @@ describe('plugin modules', () => {
   it('a failing dev bundle names the serve command in its console error', async () => {
     const { stderr } = await withDeadDevBundle()
 
-    expect.soft(stderr).toContain('Couldn\'t load the plugin from the development server at http://localhost:5199')
+    expect
+      .soft(stderr)
+      .toContain("Couldn't load the plugin from the development server at http://localhost:5199")
     expect.soft(stderr).toMatch(/run dev/)
   })
 })
@@ -91,15 +93,11 @@ async function evaluateDeadDevBundle() {
   const devBundlePath = resolve(root, 'beta-index.dev.js')
   try {
     await fsp.copyFile(resolve(devDirectory, 'index.dev.js'), devBundlePath)
-  }
-  finally {
+  } finally {
     await server.close()
   }
 
-  return evaluate(root, [
-    devBundlePath,
-    bundlePath(root, 'alpha'),
-  ])
+  return evaluate(root, [devBundlePath, bundlePath(root, 'alpha')])
 }
 
 function createRoot() {
@@ -107,7 +105,8 @@ function createRoot() {
     // `plugin-vue` reads `version` from whichever `vue` sits next to the entry
     // and throws without one, before falling back to the `vue` it resolves
     // from itself.
-    'node_modules/vue/package.json': '{ "name": "vue", "version": "3.5.42", "type": "module", "main": "index.js" }',
+    'node_modules/vue/package.json':
+      '{ "name": "vue", "version": "3.5.42", "type": "module", "main": "index.js" }',
     'node_modules/vue/index.js': VUE_STUB_SOURCE,
   })
 }
@@ -117,8 +116,7 @@ async function buildPlugin(root: string, name: string) {
   await write(resolve(cwd, 'package.json'), `{ "name": "test-${name}", "type": "module" }`)
   await write(resolve(cwd, 'src/input.js'), pluginEntry(name))
   const { exitCode, stderr } = await runCli(['src/input.js'], { cwd })
-  if (exitCode !== 0)
-    throw new Error(`Building ${name} failed: ${stderr}`)
+  if (exitCode !== 0) throw new Error(`Building ${name} failed: ${stderr}`)
 }
 
 function bundlePath(root: string, name: string) {
@@ -148,7 +146,7 @@ async function evaluate(root: string, bundlePaths: string[]): Promise<Evaluation
   const { stdout, stderr } = await execFileAsync(process.execPath, [runner, ...bundlePaths])
 
   return {
-    ...JSON.parse(stdout) as Omit<EvaluationResult, 'stderr'>,
+    ...(JSON.parse(stdout) as Omit<EvaluationResult, 'stderr'>),
     stderr,
   }
 }

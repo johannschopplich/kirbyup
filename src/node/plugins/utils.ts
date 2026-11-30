@@ -19,12 +19,11 @@ export const __HMR_SHIM_CODE__: string = HMR_SHIM_SOURCE
  * ordinary `import { ... } from 'vue'` syntax.
  */
 export function buildVueStubCode(namedExports: readonly string[]): string {
-  if (namedExports.length === 0)
-    return VUE_STUB_SOURCE
+  if (namedExports.length === 0) return VUE_STUB_SOURCE
 
   const vueModuleExports = `
 export const {
-${namedExports.map(name => `  ${name},`).join('\n')}
+${namedExports.map((name) => `  ${name},`).join('\n')}
 } = __kirbyupVueModule
 `.trimStart()
 

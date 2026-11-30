@@ -2,73 +2,29 @@ import type { DefaultTheme } from 'vitepress'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vitepress'
 import { description, name, version } from '../../package.json'
-import {
-  github,
-  ogImage,
-  ogUrl,
-  releases,
-  twitterImage,
-} from './meta'
+import { github, ogImage, ogUrl, releases, twitterImage } from './meta'
 
 export default defineConfig({
   lang: 'en-US',
   title: name,
   description: 'Official Bundler for Kirby Panel Plugins',
   head: [
-    [
-      'link',
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-    ],
-    [
-      'meta',
-      { name: 'author', content: 'Johann Schopplich' },
-    ],
-    [
-      'meta',
-      { property: 'og:type', content: 'website' },
-    ],
-    [
-      'meta',
-      { property: 'og:url', content: ogUrl },
-    ],
-    [
-      'meta',
-      { property: 'og:title', content: name },
-    ],
-    [
-      'meta',
-      { property: 'og:description', content: description },
-    ],
-    [
-      'meta',
-      { property: 'og:image', content: ogImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:title', content: name },
-    ],
-    [
-      'meta',
-      { name: 'twitter:description', content: description },
-    ],
-    [
-      'meta',
-      { name: 'twitter:image', content: twitterImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:site', content: '@jschopplich' },
-    ],
-    [
-      'meta',
-      { name: 'twitter:card', content: 'summary_large_image' },
-    ],
+    ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+    ['meta', { name: 'author', content: 'Johann Schopplich' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:url', content: ogUrl }],
+    ['meta', { property: 'og:title', content: name }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:image', content: ogImage }],
+    ['meta', { name: 'twitter:title', content: name }],
+    ['meta', { name: 'twitter:description', content: description }],
+    ['meta', { name: 'twitter:image', content: twitterImage }],
+    ['meta', { name: 'twitter:site', content: '@jschopplich' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
 
   vite: {
-    plugins: [
-      UnoCSS(),
-    ],
+    plugins: [UnoCSS()],
   },
 
   themeConfig: {
@@ -90,12 +46,11 @@ export default defineConfig({
       '/api/': sidebarApi(),
     },
 
-    socialLinks: [
-      { icon: 'github', link: github },
-    ],
+    socialLinks: [{ icon: 'github', link: github }],
 
     footer: {
-      message: 'Released under the <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>.',
+      message:
+        'Released under the <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>.',
       copyright: [
         'Copyright © 2021-PRESENT <a href="https://github.com/johannschopplich" target="_blank">Johann Schopplich</a>.',
         'Copyright © 2022-PRESENT <a href="https://github.com/jonaskuske" target="_blank">Jonas Kuske</a>.',
@@ -163,15 +118,11 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
     },
     {
       text: 'Ecosystem',
-      items: [
-        { text: 'kirbyuse', link: '/guide/kirbyuse' },
-      ],
+      items: [{ text: 'kirbyuse', link: '/guide/kirbyuse' }],
     },
     {
       text: 'Cookbook',
-      items: [
-        { text: 'Import From Panel', link: '/cookbook/import-from-panel' },
-      ],
+      items: [{ text: 'Import From Panel', link: '/cookbook/import-from-panel' }],
     },
     { text: 'API', link: '/api/' },
     { text: 'Starters', link: `${github}/tree/main/examples` },

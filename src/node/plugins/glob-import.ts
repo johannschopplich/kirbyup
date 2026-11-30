@@ -20,8 +20,7 @@ export function kirbyupGlobImportPlugin(): Plugin {
     },
 
     transform(code) {
-      if (!code.includes('kirbyup.import'))
-        return
+      if (!code.includes('kirbyup.import')) return
 
       const kirbyupImportRE = /\bkirbyup\.import\s*\(\s*('[^']+'|"[^"]+"|`[^`]+`)\s*\)/dg
       // Skip false matches inside string literals.
@@ -34,8 +33,7 @@ export function kirbyupGlobImportPlugin(): Plugin {
         const [argStart, argEnd] = match.indices![1]!
         const rawPath = code.slice(argStart, argEnd)
 
-        if (!s)
-          s = new MagicString(code)
+        if (!s) s = new MagicString(code)
 
         s.overwrite(
           index,
@@ -47,9 +45,7 @@ export function kirbyupGlobImportPlugin(): Plugin {
       if (s) {
         return {
           code: s.toString(),
-          map: config.build.sourcemap
-            ? s.generateMap({ hires: true })
-            : undefined,
+          map: config.build.sourcemap ? s.generateMap({ hires: true }) : undefined,
         }
       }
     },

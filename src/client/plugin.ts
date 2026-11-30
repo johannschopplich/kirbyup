@@ -21,13 +21,10 @@ export const kirbyup: Readonly<KirbyupUtilities> = Object.freeze({
     }
 
     const modules = glob as unknown as Record<string, Module>
-    return Object.entries(modules).reduce<Record<string, any>>(
-      (accumulator, [path, component]) => {
-        accumulator[getComponentName(path)] = component.default
-        return accumulator
-      },
-      {},
-    )
+    return Object.entries(modules).reduce<Record<string, any>>((accumulator, [path, component]) => {
+      accumulator[getComponentName(path)] = component.default
+      return accumulator
+    }, {})
   },
 })
 

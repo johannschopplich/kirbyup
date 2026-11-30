@@ -55,9 +55,7 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
           exclude: ['vue'],
         },
         resolve: {
-          alias: [
-            { find: /^vue$/, replacement: VUE_STUB_ID },
-          ],
+          alias: [{ find: /^vue$/, replacement: VUE_STUB_ID }],
         },
       }
     },
@@ -74,37 +72,29 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
         const vueModule = await import('vue')
         const namedExports = Object.keys(vueModule).filter(
           // Skip CJS-interop keys like `module.exports` that aren't valid identifiers.
-          name => name !== 'default' && /^[A-Z_$][\w$]*$/i.test(name),
+          (name) => name !== 'default' && /^[A-Z_$][\w$]*$/i.test(name),
         )
-        vueStubCode = namedExports.length > 0
-          ? buildVueStubCode(namedExports)
-          : undefined
-      }
-      catch {
+        vueStubCode = namedExports.length > 0 ? buildVueStubCode(namedExports) : undefined
+      } catch {
         vueStubCode = undefined
       }
     },
 
     resolveId(source) {
-      if (source === SHIM_ID || source === SHIM_PUBLIC_ID)
-        return SHIM_ID
-      if (source === VUE_STUB_ID || source === VUE_STUB_PUBLIC_ID)
-        return VUE_STUB_ID
+      if (source === SHIM_ID || source === SHIM_PUBLIC_ID) return SHIM_ID
+      if (source === VUE_STUB_ID || source === VUE_STUB_PUBLIC_ID) return VUE_STUB_ID
     },
 
     load(id) {
-      if (id === SHIM_ID)
-        return { code: __HMR_SHIM_CODE__, map: null, moduleType: 'js' }
+      if (id === SHIM_ID) return { code: __HMR_SHIM_CODE__, map: null, moduleType: 'js' }
       if (id === VUE_STUB_ID)
         return { code: vueStubCode ?? VUE_NOT_FOUND_STUB, map: null, moduleType: 'js' }
     },
 
     transform(code, id) {
       const cleanId = normalizePath(id.split('?')[0]!)
-      if (cleanId !== entryId)
-        return
-      if (code.includes(SHIM_PUBLIC_ID))
-        return
+      if (cleanId !== entryId) return
+      if (code.includes(SHIM_PUBLIC_ID)) return
 
       return {
         code: `import ${JSON.stringify(SHIM_ID)}\n${code}`,
@@ -132,8 +122,7 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
           await fsp.rm(devStylesheetPath, { force: true })
           await fsp.writeFile(devIndexPath, getViteProxyModule(entryUrl, pm))
           markWritten()
-        }
-        catch (error) {
+        } catch (error) {
           markFailed(error)
         }
       })
@@ -141,8 +130,7 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
 
     async closeBundle() {
       // A server that never listened wrote no dev index, so it removes none.
-      if (!isListening)
-        return
+      if (!isListening) return
 
       // Removing the file before the `listening` handler writes it would leave
       // Kirby loading a dev index that points at a server already gone.
@@ -167,16 +155,14 @@ try {
 `.trimStart()
 }
 
-function getDevBaseUrl(
-  server: ViteDevServer,
-  config: ResolvedConfig,
-): string {
+function getDevBaseUrl(server: ViteDevServer, config: ResolvedConfig): string {
   const { address, port } = server.httpServer!.address() as AddressInfo
 
-  const origin = config.server?.origin
-    ?? server.resolvedUrls?.local?.[0]
-    ?? server.resolvedUrls?.network?.[0]
-    ?? resolveOriginFromServerOptions(config.server, port, address)
+  const origin =
+    config.server?.origin ??
+    server.resolvedUrls?.local?.[0] ??
+    server.resolvedUrls?.network?.[0] ??
+    resolveOriginFromServerOptions(config.server, port, address)
 
   // Vite enforces `config.base` to start with `/`.
   const base = config.base ?? '/'
@@ -184,13 +170,10 @@ function getDevBaseUrl(
 }
 
 function detectPackageManager(cwd: string): string {
-  if (fs.existsSync(resolve(cwd, 'pnpm-lock.yaml')))
-    return 'pnpm'
+  if (fs.existsSync(resolve(cwd, 'pnpm-lock.yaml'))) return 'pnpm'
   if (fs.existsSync(resolve(cwd, 'bun.lock')) || fs.existsSync(resolve(cwd, 'bun.lockb')))
     return 'bun'
-  if (fs.existsSync(resolve(cwd, 'yarn.lock')))
-    return 'yarn'
-  if (fs.existsSync(resolve(cwd, 'deno.lock')))
-    return 'deno'
+  if (fs.existsSync(resolve(cwd, 'yarn.lock'))) return 'yarn'
+  if (fs.existsSync(resolve(cwd, 'deno.lock'))) return 'deno'
   return 'npm'
 }

@@ -16,18 +16,17 @@ export function kirbyupFullReloadPlugin(paths: string | string[]): Plugin {
     apply: 'serve',
 
     configureServer({ watcher, ws, config: { root } }) {
-      const resolvedPaths = toArray(paths).map(path => resolve(root, path))
-      const matches = createFilter(resolvedPaths.map(path =>
-        fs.statSync(path, { throwIfNoEntry: false })?.isDirectory()
-          ? `${path}/**`
-          : path,
-      ))
+      const resolvedPaths = toArray(paths).map((path) => resolve(root, path))
+      const matches = createFilter(
+        resolvedPaths.map((path) =>
+          fs.statSync(path, { throwIfNoEntry: false })?.isDirectory() ? `${path}/**` : path,
+        ),
+      )
 
       watcher.add(resolvedPaths)
 
       const reload = (path: string) => {
-        if (!matches(path))
-          return
+        if (!matches(path)) return
 
         // Preserves the async gap from the original vite-plugin-full-reload.
         setTimeout(() => ws.send({ type: 'full-reload', path: '*' }), 0)

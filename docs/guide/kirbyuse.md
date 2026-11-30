@@ -10,9 +10,11 @@ kirbyuse 2 pairs with kirbyup 4 and Kirby 6. Kirby 4 and 5 plugins use kirbyuse 
 ```bash [pnpm]
 pnpm add -D kirbyuse
 ```
+
 ```bash [npm]
 npm install -D kirbyuse
 ```
+
 ```bash [yarn]
 yarn add -D kirbyuse
 ```
@@ -37,7 +39,7 @@ import { usePanel } from 'kirbyuse'
 const panel = usePanel()
 
 panel.notification.success('Saved')
-panel.dialog.open({ /* ... */ })
+panel.dialog.open({/* ... */})
 panel.view.reload()
 ```
 
@@ -64,8 +66,7 @@ import { watch } from 'vue'
 const { currentContent, contentChanges, hasChanges, update } = useContent()
 
 watch(hasChanges, (changed) => {
-  if (changed)
-    console.log('Unsaved changes')
+  if (changed) console.log('Unsaved changes')
 })
 
 update({ title: 'New title' })

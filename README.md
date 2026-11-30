@@ -25,6 +25,7 @@ The official bundler for Kirby Panel plugins. Zero-config, built-in HMR.
 
 > [!TIP]
 > Skip the setup with one of the starters:
+>
 > - [`eslint`](./examples/eslint)
 > - [`unocss`](./examples/unocss)
 

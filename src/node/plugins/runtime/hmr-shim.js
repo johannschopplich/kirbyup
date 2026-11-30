@@ -9,10 +9,7 @@ if (typeof __VUE_HMR_RUNTIME__ !== 'undefined') {
 
     if (plugins?.components) {
       for (const [name, pluginComp] of Object.entries(plugins.components)) {
-        if (
-          pluginComp.__hmrId === id
-          || (newComp.__file && pluginComp.__file === newComp.__file)
-        ) {
+        if (pluginComp.__hmrId === id || (newComp.__file && pluginComp.__file === newComp.__file)) {
           plugins.resolveComponentExtension(app, name, newComp)
           plugins.resolveComponentRender(newComp)
           plugins.resolveComponentMixins(newComp)
@@ -23,8 +20,7 @@ if (typeof __VUE_HMR_RUNTIME__ !== 'undefined') {
 
     return originalReload(id, newComp)
   }
-}
-else {
+} else {
   console.warn(
     '[kirbyup] Vue HMR runtime not detected; component changes will fall back to full page reload. The Kirby Panel may be loading a production build of Vue.',
   )

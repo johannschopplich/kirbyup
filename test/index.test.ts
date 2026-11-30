@@ -16,8 +16,8 @@ describe('kirbyup build', () => {
 
   it('inlines a relative import', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import foo from \'./foo\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/foo.js': 'export default \'bar\'',
+      'src/input.js': "import foo from './foo'\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/foo.js': "export default 'bar'",
     })
 
     expect.soft(output).toMatch(/["'`]bar["'`]/)
@@ -26,7 +26,8 @@ describe('kirbyup build', () => {
 
   it('imports vue as a bare specifier', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import { ref } from \'vue\'\nwindow.panel.plugin(\'kirbyup/test\', { count: ref(1) })',
+      'src/input.js':
+        "import { ref } from 'vue'\nwindow.panel.plugin('kirbyup/test', { count: ref(1) })",
     })
 
     expect.soft(output).toMatch(/from\s*["'`]vue["'`]/)
@@ -35,7 +36,7 @@ describe('kirbyup build', () => {
 
   it('keeps an export in the entry', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'export const foo = \'bar\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
+      'src/input.js': "export const foo = 'bar'\nwindow.panel.plugin('kirbyup/test', { foo })",
     })
 
     expect(output).toMatch(/export\s*\{/)
@@ -43,7 +44,8 @@ describe('kirbyup build', () => {
 
   it('keeps top-level await in the entry', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'const foo = await Promise.resolve(\'bar\')\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
+      'src/input.js':
+        "const foo = await Promise.resolve('bar')\nwindow.panel.plugin('kirbyup/test', { foo })",
     })
 
     expect(output).toMatch(/await\s*Promise\.resolve/)
@@ -51,8 +53,9 @@ describe('kirbyup build', () => {
 
   it('inlines a dynamic import into index.js', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'const { foo } = await import(\'./lazy.js\')\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/lazy.js': 'export const foo = \'bar\'',
+      'src/input.js':
+        "const { foo } = await import('./lazy.js')\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/lazy.js': "export const foo = 'bar'",
     })
 
     expect.soft(output).toMatch(/["'`]bar["'`]/)
@@ -61,7 +64,8 @@ describe('kirbyup build', () => {
 
   it('strips whitespace from index.js', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import { ref } from \'vue\'\nconst count = ref(1)\nwindow.panel.plugin(\'kirbyup/test\', { count })',
+      'src/input.js':
+        "import { ref } from 'vue'\nconst count = ref(1)\nwindow.panel.plugin('kirbyup/test', { count })",
     })
 
     expect.soft(output).toContain('panel.plugin')
@@ -70,7 +74,7 @@ describe('kirbyup build', () => {
 
   it('emits imported CSS as index.css', async () => {
     const { getFileContent } = await buildFixture({
-      'src/input.js': 'import \'./input.css\'',
+      'src/input.js': "import './input.css'",
       'src/input.css': '.foo { content: "bar"; }',
     })
 
@@ -81,7 +85,7 @@ describe('kirbyup build', () => {
   it('emits index.css for a plugin without a package name', async () => {
     const { getFileContent } = await buildFixture({
       'package.json': '{ "type": "module" }',
-      'src/input.js': 'import \'./input.css\'',
+      'src/input.js': "import './input.css'",
       'src/input.css': '.foo { content: "bar"; }',
     })
 
@@ -91,7 +95,7 @@ describe('kirbyup build', () => {
   it('removes a leftover index.dev.css', async () => {
     const { getFileContent } = await buildFixture({
       'index.dev.css': '.stale {}',
-      'src/input.js': 'window.panel.plugin(\'kirbyup/test\', {})',
+      'src/input.js': "window.panel.plugin('kirbyup/test', {})",
     })
 
     await expect(getFileContent('index.dev.css')).rejects.toThrow(/ENOENT/)
@@ -100,7 +104,7 @@ describe('kirbyup build', () => {
   it('removes a leftover index.css when the plugin imports no CSS', async () => {
     const { getFileContent } = await buildFixture({
       'index.css': '.stale {}',
-      'src/input.js': 'window.panel.plugin(\'kirbyup/test\', {})',
+      'src/input.js': "window.panel.plugin('kirbyup/test', {})",
     })
 
     await expect(getFileContent('index.css')).rejects.toThrow(/ENOENT/)
@@ -108,7 +112,7 @@ describe('kirbyup build', () => {
 
   it('keeps light-dark() in index.css', async () => {
     const { getFileContent } = await buildFixture({
-      'src/input.js': 'import \'./input.css\'',
+      'src/input.js': "import './input.css'",
       'src/input.css': '.foo { color: light-dark(#111, #eee); }',
     })
 
@@ -118,9 +122,9 @@ describe('kirbyup build', () => {
 
   it('lowers light-dark() for the build.target in vite.config.js', async () => {
     const { getFileContent } = await buildFixture({
-      'src/input.js': 'import \'./input.css\'',
+      'src/input.js': "import './input.css'",
       'src/input.css': '.foo { color: light-dark(#111, #eee); }',
-      'vite.config.js': 'export default { build: { target: [\'chrome111\'] } }',
+      'vite.config.js': "export default { build: { target: ['chrome111'] } }",
     })
 
     const css = await getFileContent('index.css')
@@ -129,8 +133,8 @@ describe('kirbyup build', () => {
 
   it('resolves the ~/ alias', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import foo from \'~/foo\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/foo.js': 'export default \'bar\'',
+      'src/input.js': "import foo from '~/foo'\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/foo.js': "export default 'bar'",
     })
 
     expect.soft(output).toMatch(/["'`]bar["'`]/)
@@ -139,7 +143,7 @@ describe('kirbyup build', () => {
 
   it('inlines import.meta.env.MODE as production', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'window.panel.plugin(\'kirbyup/test\', { mode: import.' + 'meta.env.MODE })',
+      'src/input.js': "window.panel.plugin('kirbyup/test', { mode: import." + 'meta.env.MODE })',
     })
 
     expect.soft(output).toMatch(/["'`]production["'`]/)
@@ -149,7 +153,8 @@ describe('kirbyup build', () => {
   it('inlines a KIRBYUP_-prefixed variable from .env', async () => {
     const { output } = await buildFixture({
       '.env': 'KIRBYUP_FOO=bar',
-      'src/input.js': 'window.panel.plugin(\'kirbyup/test\', { foo: import.' + 'meta.env.KIRBYUP_FOO })',
+      'src/input.js':
+        "window.panel.plugin('kirbyup/test', { foo: import." + 'meta.env.KIRBYUP_FOO })',
     })
 
     expect.soft(output).toMatch(/["'`]bar["'`]/)
@@ -166,7 +171,7 @@ describe('kirbyup build', () => {
         }
       })
     `,
-      'src/fields/demo.js': 'export default { extends: \'k-info-field\' }',
+      'src/fields/demo.js': "export default { extends: 'k-info-field' }",
     })
 
     expect.soft(output).toMatch(/panel\.plugin\(["'`]kirbyup\/test/)
@@ -212,7 +217,8 @@ describe('kirbyup build', () => {
 
   it('compiles k-validator in a single-file component as a custom element', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import DemoField from \'./DemoField.vue\'\nwindow.panel.plugin(\'kirbyup/test\', { fields: { demo: DemoField } })',
+      'src/input.js':
+        "import DemoField from './DemoField.vue'\nwindow.panel.plugin('kirbyup/test', { fields: { demo: DemoField } })",
       'src/DemoField.vue': '<template><k-validator :min="1"><div /></k-validator></template>',
     })
 
@@ -222,8 +228,10 @@ describe('kirbyup build', () => {
 
   it('compiles k-validator in JSX as a custom element', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import DemoField from \'./DemoField.jsx\'\nwindow.panel.plugin(\'kirbyup/test\', { fields: { demo: DemoField } })',
-      'src/DemoField.jsx': 'export default { render: () => <k-validator min={1}><div /></k-validator> }',
+      'src/input.js':
+        "import DemoField from './DemoField.jsx'\nwindow.panel.plugin('kirbyup/test', { fields: { demo: DemoField } })",
+      'src/DemoField.jsx':
+        'export default { render: () => <k-validator min={1}><div /></k-validator> }',
     })
 
     expect.soft(output).toContain('k-validator')
@@ -262,7 +270,8 @@ describe('kirbyup build', () => {
 
   it('keeps whitespace when the config turns minify off', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import { ref } from \'vue\'\nconst count = ref(1)\nwindow.panel.plugin(\'kirbyup/test\', { count })',
+      'src/input.js':
+        "import { ref } from 'vue'\nconst count = ref(1)\nwindow.panel.plugin('kirbyup/test', { count })",
       'kirbyup.config.js': 'export default { vite: { build: { minify: false } } }',
     })
 
@@ -271,8 +280,10 @@ describe('kirbyup build', () => {
 
   it('keeps whitespace when the config sets output.minify to false', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import { ref } from \'vue\'\nconst count = ref(1)\nwindow.panel.plugin(\'kirbyup/test\', { count })',
-      'kirbyup.config.js': 'export default { vite: { build: { rolldownOptions: { output: { minify: false } } } } }',
+      'src/input.js':
+        "import { ref } from 'vue'\nconst count = ref(1)\nwindow.panel.plugin('kirbyup/test', { count })",
+      'kirbyup.config.js':
+        'export default { vite: { build: { rolldownOptions: { output: { minify: false } } } } }',
     })
 
     expect(output.trimEnd()).toContain('\n')
@@ -280,8 +291,10 @@ describe('kirbyup build', () => {
 
   it('merges the deprecated rollupOptions from the config', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import { ref } from \'vue\'\nimport foo from \'some-external\'\nwindow.panel.plugin(\'kirbyup/test\', { count: ref(1), foo })',
-      'kirbyup.config.js': 'export default { vite: { build: { rollupOptions: { external: [\'some-external\'] } } } }',
+      'src/input.js':
+        "import { ref } from 'vue'\nimport foo from 'some-external'\nwindow.panel.plugin('kirbyup/test', { count: ref(1), foo })",
+      'kirbyup.config.js':
+        "export default { vite: { build: { rollupOptions: { external: ['some-external'] } } } }",
     })
 
     expect.soft(output).toMatch(/from\s*["'`]some-external["'`]/)
@@ -290,8 +303,9 @@ describe('kirbyup build', () => {
 
   it('applies the alias from a config exporting an object', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import foo from \'__ALIAS__/foo\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/foo.js': 'export default \'bar\'',
+      'src/input.js':
+        "import foo from '__ALIAS__/foo'\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/foo.js': "export default 'bar'",
       'kirbyup.config.js': `
       import { fileURLToPath } from 'node:url'
       import { resolve } from 'path'
@@ -310,8 +324,9 @@ describe('kirbyup build', () => {
 
   it('applies the alias from a config exporting defineConfig()', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import foo from \'__ALIAS__/foo\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/foo.js': 'export default \'bar\'',
+      'src/input.js':
+        "import foo from '__ALIAS__/foo'\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/foo.js': "export default 'bar'",
       'kirbyup.config.js': `
       import { fileURLToPath } from 'node:url'
       import { resolve } from 'path'
@@ -331,8 +346,9 @@ describe('kirbyup build', () => {
 
   it('applies an alias array from the config', async () => {
     const { output } = await buildFixture({
-      'src/input.js': 'import foo from \'__ALIAS__/foo\'\nwindow.panel.plugin(\'kirbyup/test\', { foo })',
-      'src/foo.js': 'export default \'bar\'',
+      'src/input.js':
+        "import foo from '__ALIAS__/foo'\nwindow.panel.plugin('kirbyup/test', { foo })",
+      'src/foo.js': "export default 'bar'",
       'kirbyup.config.js': `
       import { fileURLToPath } from 'node:url'
       export default {

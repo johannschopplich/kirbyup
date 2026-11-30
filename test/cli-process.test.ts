@@ -11,7 +11,7 @@ import { CLI_ENTRY_PATH, runCliProcess, useTemporaryDirectories } from './utils.
 
 const PLUGIN: Record<string, string> = {
   'package.json': '{ "name": "kirbyup-fixture", "type": "module" }',
-  'src/input.js': 'window.panel.plugin(\'kirbyup/test\', {})',
+  'src/input.js': "window.panel.plugin('kirbyup/test', {})",
 }
 
 const createDirectory = useTemporaryDirectories()
@@ -62,7 +62,9 @@ describe('kirbyup CLI as a child process', () => {
 
   it('honours --out-dir even when its value spells a command name', async () => {
     const directory = createDirectory(PLUGIN)
-    const { exitCode } = await runCliProcess(['--out-dir', 'build', 'src/input.js'], { cwd: directory })
+    const { exitCode } = await runCliProcess(['--out-dir', 'build', 'src/input.js'], {
+      cwd: directory,
+    })
 
     expect(exitCode).toBe(0)
     expect(existsSync(path.join(directory, 'build/index.js'))).toBe(true)
@@ -105,7 +107,7 @@ describe('kirbyup CLI as a child process', () => {
       cwd: createDirectory(PLUGIN),
     })
 
-    expect(stderr).toContain('Unknown option \'--wtach\'')
+    expect(stderr).toContain("Unknown option '--wtach'")
     expect(exitCode).toBe(1)
   })
 })
@@ -113,7 +115,7 @@ describe('kirbyup CLI as a child process', () => {
 describe('watch builds', () => {
   const CSS_PLUGIN: Record<string, string> = {
     ...PLUGIN,
-    'src/input.js': 'import \'./input.css\'',
+    'src/input.js': "import './input.css'",
     'src/input.css': '.live { color: red; }',
   }
 
@@ -122,12 +124,15 @@ describe('watch builds', () => {
     const watchBuild = startWatchBuild(directory)
 
     try {
-      await vi.waitFor(() => expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true), { timeout: 4_000 })
+      await vi.waitFor(() => expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true), {
+        timeout: 4_000,
+      })
       expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
       // kirbyup installs its SIGINT handler right after printing the watched paths.
-      await vi.waitFor(() => expect(watchBuild.getOutput()).toContain('Watching'), { timeout: 4_000 })
-    }
-    finally {
+      await vi.waitFor(() => expect(watchBuild.getOutput()).toContain('Watching'), {
+        timeout: 4_000,
+      })
+    } finally {
       await stopProcess(watchBuild.child)
     }
 
@@ -144,8 +149,7 @@ describe('watch builds', () => {
       await rewriteUntil(path.join(directory, 'src/input.js'), PLUGIN['src/input.js']!, () => {
         expect(existsSync(devStylesheetPath)).toBe(false)
       })
-    }
-    finally {
+    } finally {
       await stopProcess(watchBuild.child)
     }
   })
@@ -158,29 +162,32 @@ describe('watch builds', () => {
       await editStylesheetUntilRebuilt(directory)
       await fsp.mkdir(path.join(directory, 'node_modules'))
       await fsp.writeFile(path.join(directory, 'node_modules/foo.js'), '')
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise((resolve) => setTimeout(resolve, 500))
 
-      const changedFiles = [
-        ...watchBuild.getOutput().matchAll(/(\S+) (?:add|change)$/gm),
-      ].map(match => match[1]!)
-      expect(changedFiles.filter(file => !/^src[/\\]/.test(file))).toEqual([])
-    }
-    finally {
+      const changedFiles = [...watchBuild.getOutput().matchAll(/(\S+) (?:add|change)$/gm)].map(
+        (match) => match[1]!,
+      )
+      expect(changedFiles.filter((file) => !/^src[/\\]/.test(file))).toEqual([])
+    } finally {
       await stopProcess(watchBuild.child)
     }
   })
 
   it('rebuilds a plugin below a node_modules folder', async () => {
-    const root = createDirectory(Object.fromEntries(
-      Object.entries(CSS_PLUGIN).map(([file, content]) => [`node_modules/plugin/${file}`, content]),
-    ))
+    const root = createDirectory(
+      Object.fromEntries(
+        Object.entries(CSS_PLUGIN).map(([file, content]) => [
+          `node_modules/plugin/${file}`,
+          content,
+        ]),
+      ),
+    )
     const directory = path.join(root, 'node_modules/plugin')
     const watchBuild = startWatchBuild(directory)
 
     try {
       await editStylesheetUntilRebuilt(directory)
-    }
-    finally {
+    } finally {
       await stopProcess(watchBuild.child)
     }
   })
@@ -200,10 +207,9 @@ describe('dev server', () => {
       await vi.waitFor(() => expect(devServer.child.exitCode).toBe(1), { timeout: 4_000 })
       expect.soft(devServer.getOutput()).toContain('is already in use')
       expect.soft(devServer.getOutput()).not.toMatch(/^\s+at /m)
-    }
-    finally {
+    } finally {
       await stopProcess(devServer.child)
-      await new Promise(resolve => blocker.close(resolve))
+      await new Promise((resolve) => blocker.close(resolve))
     }
   })
 
@@ -215,8 +221,7 @@ describe('dev server', () => {
       await rewriteUntil(path.join(directory, 'snippets/card.php'), '<?php', () => {
         expect(devServer.getOutput()).toContain('snippets/card.php changed')
       })
-    }
-    finally {
+    } finally {
       await stopProcess(devServer.child)
     }
   })
@@ -224,44 +229,48 @@ describe('dev server', () => {
   it('reloads the Panel for a --watch-path file outside the working directory', async () => {
     const root = createDirectory({
       'outside.php': '',
-      ...Object.fromEntries(Object.entries(PLUGIN).map(([file, content]) => [`plugin/${file}`, content])),
+      ...Object.fromEntries(
+        Object.entries(PLUGIN).map(([file, content]) => [`plugin/${file}`, content]),
+      ),
     })
-    const devServer = await startDevServer(path.join(root, 'plugin'), ['--watch-path', '../outside.php'])
+    const devServer = await startDevServer(path.join(root, 'plugin'), [
+      '--watch-path',
+      '../outside.php',
+    ])
 
     try {
       await rewriteUntil(path.join(root, 'outside.php'), '<?php', () => {
         expect(devServer.getOutput()).toContain('../outside.php changed')
       })
-    }
-    finally {
+    } finally {
       await stopProcess(devServer.child)
     }
   })
 })
 
-function startWatchBuild(cwd: string, args: string[] = ['--watch']): { child: ChildProcess, getOutput: () => string } {
+function startWatchBuild(
+  cwd: string,
+  args: string[] = ['--watch'],
+): { child: ChildProcess; getOutput: () => string } {
   return startCli(cwd, ['src/input.js', ...args])
 }
 
-async function startDevServer(cwd: string, args: string[]): Promise<{ child: ChildProcess, getOutput: () => string }> {
-  return startCli(cwd, [
-    'dev',
-    'src/input.js',
-    '--port',
-    String(await findFreePort()),
-    ...args,
-  ])
+async function startDevServer(
+  cwd: string,
+  args: string[],
+): Promise<{ child: ChildProcess; getOutput: () => string }> {
+  return startCli(cwd, ['dev', 'src/input.js', '--port', String(await findFreePort()), ...args])
 }
 
-function startCli(cwd: string, args: string[]): { child: ChildProcess, getOutput: () => string } {
+function startCli(cwd: string, args: string[]): { child: ChildProcess; getOutput: () => string } {
   const child = spawn(process.execPath, [CLI_ENTRY_PATH, ...args], {
     cwd,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, NO_COLOR: '1' },
   })
   let output = ''
-  child.stdout!.on('data', chunk => output += chunk)
-  child.stderr!.on('data', chunk => output += chunk)
+  child.stdout!.on('data', (chunk) => (output += chunk))
+  child.stderr!.on('data', (chunk) => (output += chunk))
   return {
     child,
     getOutput: () => output,
@@ -275,30 +284,36 @@ async function editStylesheetUntilRebuilt(directory: string): Promise<void> {
 }
 
 /** Rewrites `filePath` on every retry until `assertion` passes, since chokidar may still be scanning. */
-async function rewriteUntil(filePath: string, content: string, assertion: () => void | Promise<void>): Promise<void> {
-  await vi.waitFor(async () => {
-    await fsp.writeFile(filePath, content)
-    await assertion()
-  }, { timeout: 4_000, interval: 300 })
+async function rewriteUntil(
+  filePath: string,
+  content: string,
+  assertion: () => void | Promise<void>,
+): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      await fsp.writeFile(filePath, content)
+      await assertion()
+    },
+    { timeout: 4_000, interval: 300 },
+  )
 }
 
 async function occupyFreePort(): Promise<Server> {
   const server = createServer()
-  await new Promise<void>(resolve => server.listen(0, 'localhost', resolve))
+  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve))
   return server
 }
 
 async function findFreePort(): Promise<number> {
   const server = await occupyFreePort()
   const { port } = server.address() as AddressInfo
-  await new Promise(resolve => server.close(resolve))
+  await new Promise((resolve) => server.close(resolve))
   return port
 }
 
 async function stopProcess(child: ChildProcess): Promise<void> {
-  if (child.exitCode !== null)
-    return
-  const exitPromise = new Promise(resolve => child.once('exit', resolve))
+  if (child.exitCode !== null) return
+  const exitPromise = new Promise((resolve) => child.once('exit', resolve))
   child.kill('SIGINT')
   await exitPromise
 }

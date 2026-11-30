@@ -21,25 +21,16 @@ async function createPlugin(): Promise<Plugin> {
     port: 3000,
   })
 
-  await (plugin.configResolved as (config: Record<string, any>) => Promise<void>).call(
-    plugin,
-    {
-      root: process.cwd(),
-    },
-  )
+  await (plugin.configResolved as (config: Record<string, any>) => Promise<void>).call(plugin, {
+    root: process.cwd(),
+  })
 
   return plugin
 }
 
-function callHook<R>(
-  plugin: Plugin,
-  name: 'transform' | 'load',
-  ...args: any[]
-): R {
+function callHook<R>(plugin: Plugin, name: 'transform' | 'load', ...args: any[]): R {
   const hook = plugin[name] as any
-  const handler = typeof hook === 'function'
-    ? hook
-    : hook.handler
+  const handler = typeof hook === 'function' ? hook : hook.handler
   return handler.call(plugin, ...args)
 }
 
@@ -81,7 +72,7 @@ describe('kirbyupHmrPlugin', () => {
       const plugin = await createPlugin()
       const entryId = `${process.cwd()}/src/index.ts`
       const code = `console.log('entry')`
-      const result = callHook<{ code: string, map: null }>(plugin, 'transform', code, entryId)
+      const result = callHook<{ code: string; map: null }>(plugin, 'transform', code, entryId)
 
       expect(result).toBeDefined()
       expect(result.code.startsWith(`import ${JSON.stringify(SHIM_ID)}`)).toBe(true)
@@ -91,7 +82,7 @@ describe('kirbyupHmrPlugin', () => {
     it('matches the entry id when it carries a query suffix', async () => {
       const plugin = await createPlugin()
       const entryId = `${process.cwd()}/src/index.ts?t=12345`
-      const result = callHook<{ code: string, map: null }>(plugin, 'transform', `x`, entryId)
+      const result = callHook<{ code: string; map: null }>(plugin, 'transform', `x`, entryId)
 
       expect(result).toBeDefined()
       expect(result.code.startsWith(`import ${JSON.stringify(SHIM_ID)}`)).toBe(true)
@@ -115,7 +106,7 @@ describe('kirbyupHmrPlugin', () => {
     it('removes an index.dev.css a watch build left behind', async () => {
       const directory = createDirectory({
         'index.dev.css': '.stale {}',
-        'src/input.js': 'window.panel.plugin(\'kirbyup/test\', {})',
+        'src/input.js': "window.panel.plugin('kirbyup/test', {})",
       })
       const server = await serve({
         cwd: directory,
@@ -127,8 +118,7 @@ describe('kirbyupHmrPlugin', () => {
 
       try {
         expect(existsSync(resolve(directory, 'index.dev.css'))).toBe(false)
-      }
-      finally {
+      } finally {
         await server.close()
       }
     })
@@ -199,9 +189,15 @@ describe('__HMR_SHIM_CODE__', () => {
         panel: {
           app: {},
           plugins: {
-            resolveComponentExtension: vi.fn(() => { calls.push('ext') }),
-            resolveComponentRender: vi.fn(() => { calls.push('render') }),
-            resolveComponentMixins: vi.fn(() => { calls.push('mix') }),
+            resolveComponentExtension: vi.fn(() => {
+              calls.push('ext')
+            }),
+            resolveComponentRender: vi.fn(() => {
+              calls.push('render')
+            }),
+            resolveComponentMixins: vi.fn(() => {
+              calls.push('mix')
+            }),
             components: { foo: sfc },
           },
         },

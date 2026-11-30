@@ -37,8 +37,7 @@ export function useBuildFixtures(): (files: FileMap) => Promise<BuildFixtureResu
       normalizeOutput(await fsp.readFile(path.resolve(directory, filename), 'utf8'))
 
     const { exitCode, stderr } = await runCli(['src/input.js'], { cwd: directory })
-    if (exitCode !== 0)
-      throw new Error(`The fixture build exited with ${exitCode}: ${stderr}`)
+    if (exitCode !== 0) throw new Error(`The fixture build exited with ${exitCode}: ${stderr}`)
 
     return { output: await getFileContent('index.js'), getFileContent }
   }
@@ -46,7 +45,5 @@ export function useBuildFixtures(): (files: FileMap) => Promise<BuildFixtureResu
 
 /** Removes Rolldown's region markers, which carry the per-run tmpdir path. */
 function normalizeOutput(source: string): string {
-  return source
-    .replace(/\/\/#region [^\n]*\n/g, '')
-    .replace(/\/\/#endregion\n?/g, '')
+  return source.replace(/\/\/#region [^\n]*\n/g, '').replace(/\/\/#endregion\n?/g, '')
 }
