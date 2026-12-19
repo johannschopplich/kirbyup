@@ -339,7 +339,7 @@ describe('__HMR_SHIM_CODE__', () => {
   })
 
   it('stops walking after the first matching component', () => {
-    const ext = vi.fn()
+    const resolveComponentExtension = vi.fn()
     const sharedSfc = { __hmrId: 'abc' }
     const runtime: ShimRuntime = {
       reload: vi.fn(),
@@ -349,7 +349,7 @@ describe('__HMR_SHIM_CODE__', () => {
         panel: {
           app: {},
           plugins: {
-            resolveComponentExtension: ext,
+            resolveComponentExtension,
             resolveComponentRender: vi.fn(),
             resolveComponentMixins: vi.fn(),
             // Same SFC registered under two names – iteration is insertion-ordered.
@@ -364,8 +364,8 @@ describe('__HMR_SHIM_CODE__', () => {
     })
 
     runtime.reload('abc', { __hmrId: 'abc' })
-    expect(ext).toHaveBeenCalledTimes(1)
-    expect(ext.mock.calls[0]![1]).toBe('first')
+    expect(resolveComponentExtension).toHaveBeenCalledTimes(1)
+    expect(resolveComponentExtension.mock.calls[0]![1]).toBe('first')
   })
 
   it('logs a warning when __VUE_HMR_RUNTIME__ is undefined', () => {

@@ -115,12 +115,12 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
           const entryPath = entry.replace(`${config.root}/`, '')
           const baseUrl = getDevBaseUrl(server, config)
           const entryUrl = new URL(entryPath, baseUrl).href
-          const pm = detectPackageManager(config.root)
+          const packageManager = detectPackageManager(config.root)
 
           // A killed watch build leaves `index.dev.css` behind, which Kirby
           // would load next to the styles Vite injects.
           await fsp.rm(devStylesheetPath, { force: true })
-          await fsp.writeFile(devIndexPath, getViteProxyModule(entryUrl, pm))
+          await fsp.writeFile(devIndexPath, getViteProxyModule(entryUrl, packageManager))
           markWritten()
         } catch (error) {
           markFailed(error)

@@ -25,27 +25,27 @@ export function kirbyupGlobImportPlugin(): Plugin {
       const kirbyupImportRE = /\bkirbyup\.import\s*\(\s*('[^']+'|"[^"]+"|`[^`]+`)\s*\)/dg
       // Skip false matches inside string literals.
       const cleanCode = stripLiteral(code)
-      let s: MagicString | undefined
+      let magicString: MagicString | undefined
 
       for (const match of cleanCode.matchAll(kirbyupImportRE)) {
-        const { 0: exp, index } = match
+        const { 0: expression, index } = match
         // `cleanCode` blanked the path; read it from the original.
-        const [argStart, argEnd] = match.indices![1]!
-        const rawPath = code.slice(argStart, argEnd)
+        const [pathStart, pathEnd] = match.indices![1]!
+        const rawPath = code.slice(pathStart, pathEnd)
 
-        if (!s) s = new MagicString(code)
+        if (!magicString) magicString = new MagicString(code)
 
-        s.overwrite(
+        magicString.overwrite(
           index,
-          index + exp.length,
+          index + expression.length,
           `kirbyup.import(import.meta.glob(${rawPath}, { eager: true }))`,
         )
       }
 
-      if (s) {
+      if (magicString) {
         return {
-          code: s.toString(),
-          map: config.build.sourcemap ? s.generateMap({ hires: true }) : undefined,
+          code: magicString.toString(),
+          map: config.build.sourcemap ? magicString.generateMap({ hires: true }) : undefined,
         }
       }
     },
