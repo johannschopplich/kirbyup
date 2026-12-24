@@ -1,4 +1,6 @@
 import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { normalizePath } from 'vite'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { useBuildFixtures } from './utils.ts'
 
@@ -241,7 +243,7 @@ describe('kirbyup build', () => {
   it('expands kirbyup.import() into a component map', async () => {
     const { output } = await buildFixture({
       'src/input.js': `
-      import { kirbyup } from '${resolve(import.meta.dirname, '../src/client/plugin.ts')}'
+      import { kirbyup } from '${normalizePath(resolve(import.meta.dirname, '../src/client/plugin.ts'))}'
 
       window.panel.plugin('kirbyup/example', {
         blocks: kirbyup.import('./components/blocks/*.vue')
@@ -330,7 +332,7 @@ describe('kirbyup build', () => {
       'kirbyup.config.js': `
       import { fileURLToPath } from 'node:url'
       import { resolve } from 'path'
-      import { defineConfig } from '${resolve(import.meta.dirname, '../src/client/config.ts')}'
+      import { defineConfig } from '${pathToFileURL(resolve(import.meta.dirname, '../src/client/config.ts')).href}'
       const currentDir = fileURLToPath(new URL('.', import.meta.url))
       export default defineConfig({
         alias: {

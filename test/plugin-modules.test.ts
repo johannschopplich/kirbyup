@@ -13,12 +13,14 @@ const createDirectory = useTemporaryDirectories('kirbyup-modules-')
 // order and each in its own `try`, the way the Panel loads plugins. `vue`
 // resolves from `node_modules` as the import map would resolve it, outside
 // Vite's module runner.
-const RUNNER_SOURCE = `const registered = []
+const RUNNER_SOURCE = `import { pathToFileURL } from 'node:url'
+
+const registered = []
 const failed = []
 globalThis.window = { panel: { plugin: name => registered.push(name) } }
 for (const modulePath of process.argv.slice(2)) {
   try {
-    await import(modulePath)
+    await import(pathToFileURL(modulePath).href)
   }
   catch {
     failed.push(modulePath)
