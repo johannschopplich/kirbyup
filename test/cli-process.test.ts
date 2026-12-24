@@ -134,10 +134,7 @@ describe('watch builds', () => {
           },
         )
         expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
-        // kirbyup installs its SIGINT handler right after printing the watched paths.
-        await vi.waitFor(() => expect(watchBuild.getOutput()).toContain('Watching'), {
-          timeout: 4_000,
-        })
+        await waitUntilWatching(watchBuild)
       } finally {
         await stopProcess(watchBuild.child)
       }
@@ -191,6 +188,7 @@ describe('watch builds', () => {
     const watchBuild = startWatchBuild(directory)
 
     try {
+      await waitUntilWatching(watchBuild)
       await rewriteUntil(
         path.join(directory, 'kirbyup.config.js'),
         getConfig('edited'),
@@ -353,6 +351,11 @@ function startCli(cwd: string, args: string[]): { child: ChildProcess; getOutput
     child,
     getOutput: () => output,
   }
+}
+
+/** Resolves once the first build ran and the SIGINT handler is installed. */
+async function waitUntilWatching({ getOutput }: { getOutput: () => string }): Promise<void> {
+  await vi.waitFor(() => expect(getOutput()).toContain('Watching'), { timeout: 4_000 })
 }
 
 async function editStylesheetUntilRebuilt(directory: string): Promise<void> {
