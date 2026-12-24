@@ -1,7 +1,8 @@
-import { execFile } from 'node:child_process'
+import { exec } from 'node:child_process'
+import { dirname } from 'node:path'
 import { promisify } from 'node:util'
 
-const execFileAsync = promisify(execFile)
+const execAsync = promisify(exec)
 
 /**
  * Builds before the suite runs. `runCliProcess` drives `bin/kirbyup.mjs`, which
@@ -10,7 +11,6 @@ const execFileAsync = promisify(execFile)
  * import that only a bundler resolves.
  */
 export async function setup(): Promise<void> {
-  await execFileAsync('npx', ['tsdown'], {
-    cwd: import.meta.dirname.replace(/\/test$/, ''),
-  })
+  // Windows runs `npx` only through a shell.
+  await execAsync('npx tsdown', { cwd: dirname(import.meta.dirname) })
 }
