@@ -271,13 +271,32 @@ describe('dev server', () => {
     }
   })
 
-  it('reloads the Panel for a file in a --watch-path folder', async () => {
-    const directory = createDirectory({ ...PLUGIN, 'snippets/card.php': '' })
-    const devServer = await startDevServer(directory, ['--watch-path', 'snippets'])
+  it('reloads the Panel for a file in a --watch-path folder with parentheses', async () => {
+    const directory = createDirectory({ ...PLUGIN, 'snippets (old)/card.php': '' })
+    const devServer = await startDevServer(directory, ['--watch-path', 'snippets (old)'])
 
     try {
-      await rewriteUntil(path.join(directory, 'snippets/card.php'), '<?php', () => {
-        expect(devServer.getOutput()).toContain('snippets/card.php changed')
+      await rewriteUntil(path.join(directory, 'snippets (old)/card.php'), '<?php', () => {
+        expect(devServer.getOutput()).toContain('snippets (old)/card.php changed')
+      })
+    } finally {
+      await stopProcess(devServer.child)
+    }
+  })
+
+  it('reloads the Panel for a PHP file in a project path with parentheses', async () => {
+    const root = createDirectory({
+      'Jane (Work)/index.php': '',
+      ...Object.fromEntries(
+        Object.entries(PLUGIN).map(([file, content]) => [`Jane (Work)/${file}`, content]),
+      ),
+    })
+    const directory = path.join(root, 'Jane (Work)')
+    const devServer = await startDevServer(directory, [])
+
+    try {
+      await rewriteUntil(path.join(directory, 'index.php'), '<?php', () => {
+        expect(devServer.getOutput()).toContain('index.php changed')
       })
     } finally {
       await stopProcess(devServer.child)
