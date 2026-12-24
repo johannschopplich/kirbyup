@@ -177,31 +177,33 @@ describe('watch builds', () => {
     }
   })
 
-  it('rebuilds with the edited config', async () => {
-    const getConfig = (label: string) =>
-      `export default { vite: { define: { __LABEL__: '"${label}"' } } }`
-    const directory = createDirectory({
-      ...PLUGIN,
-      'src/input.js': 'console.log(__LABEL__)',
-      'kirbyup.config.js': getConfig('initial'),
-    })
-    const watchBuild = startWatchBuild(directory)
+  it(
+    'rebuilds once a syntax error in kirbyup.config.js is repaired',
+    { timeout: 15_000 },
+    async () => {
+      const directory = createDirectory({
+        ...PLUGIN,
+        'src/input.js': 'console.log(__LABEL__)',
+        'kirbyup.config.js': getLabelConfig('initial'),
+      })
+      const configPath = path.join(directory, 'kirbyup.config.js')
+      const watchBuild = startWatchBuild(directory)
 
-    try {
-      await waitUntilWatching(watchBuild)
-      await rewriteUntil(
-        path.join(directory, 'kirbyup.config.js'),
-        getConfig('edited'),
-        async () => {
+      try {
+        await waitUntilWatching(watchBuild)
+        await rewriteUntil(configPath, 'export default {', () => {
+          expect(watchBuild.getOutput()).toMatch(/ParseError.*kirbyup\.config\.js/s)
+        })
+        await rewriteUntil(configPath, getLabelConfig('repaired'), async () => {
           expect(await fsp.readFile(path.join(directory, 'index.dev.js'), 'utf8')).toContain(
-            'edited',
+            'repaired',
           )
-        },
-      )
-    } finally {
-      await stopProcess(watchBuild.child)
-    }
-  })
+        })
+      } finally {
+        await stopProcess(watchBuild.child)
+      }
+    },
+  )
 
   it('rebuilds a plugin below a node_modules folder', async () => {
     const root = createDirectory(
@@ -356,6 +358,10 @@ function startCli(cwd: string, args: string[]): { child: ChildProcess; getOutput
 /** Resolves once the first build ran and the SIGINT handler is installed. */
 async function waitUntilWatching({ getOutput }: { getOutput: () => string }): Promise<void> {
   await vi.waitFor(() => expect(getOutput()).toContain('Watching'), { timeout: 4_000 })
+}
+
+function getLabelConfig(label: string): string {
+  return `export default { vite: { define: { __LABEL__: '"${label}"' } } }`
 }
 
 async function editStylesheetUntilRebuilt(directory: string): Promise<void> {

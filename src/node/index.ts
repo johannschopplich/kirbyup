@@ -273,7 +273,12 @@ export async function build(options: BuildOptions): Promise<void> {
 
   watcher.on('all', async (type, file) => {
     if (configFile && relative(cwd, configFile) === file) {
-      context.kirbyupConfig = (await loadConfig(cwd)).config ?? {}
+      try {
+        context.kirbyupConfig = (await loadConfig(cwd)).config ?? {}
+      } catch (error) {
+        reportFailure(error)
+        return
+      }
       output.configChanged(basename(file))
     } else {
       output.fileChanged(type, file)
