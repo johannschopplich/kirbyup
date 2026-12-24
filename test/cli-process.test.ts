@@ -127,14 +127,9 @@ describe('watch builds', () => {
       const watchBuild = startWatchBuild(directory)
 
       try {
-        await vi.waitFor(
-          () => expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true),
-          {
-            timeout: 4_000,
-          },
-        )
-        expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
         await waitUntilWatching(watchBuild)
+        expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true)
+        expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
       } finally {
         await stopProcess(watchBuild.child)
       }
@@ -261,7 +256,7 @@ describe('dev server', () => {
 
   it('points index.dev.js at a served entry outside the project root', async () => {
     const root = createDirectory({
-      // Marks the workspace root, below which Vite serves files.
+      // Vite serves files below the workspace root.
       'pnpm-workspace.yaml': 'packages: ["*"]',
       'plugin/package.json': PLUGIN['package.json']!,
       'shared/input.js': PLUGIN['src/input.js']!,
