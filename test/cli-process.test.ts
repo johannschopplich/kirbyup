@@ -163,6 +163,7 @@ describe('watch builds', () => {
     const watchBuild = startWatchBuild(directory, ['--watch-path', '.'])
 
     try {
+      await waitUntilWatching(watchBuild)
       await editStylesheetUntilRebuilt(directory)
       await fsp.mkdir(path.join(directory, 'node_modules'))
       await fsp.writeFile(path.join(directory, 'node_modules/foo.js'), '')
@@ -171,7 +172,7 @@ describe('watch builds', () => {
       const changedFiles = [...watchBuild.getOutput().matchAll(/(\S+) (?:add|change)$/gm)].map(
         (match) => match[1]!,
       )
-      expect(changedFiles.filter((file) => !/^src[/\\]/.test(file))).toEqual([])
+      expect(new Set(changedFiles)).toEqual(new Set(['src/input.css']))
     } finally {
       await stopProcess(watchBuild.child)
     }

@@ -102,7 +102,9 @@ export function watching(paths: string[]): void {
 }
 
 export function fileChanged(event: string, file: string): void {
-  console.error(`${INDENT}${ansis.green(ARROW)}  ${ansis.bold(file)} ${ansis.dim(event)}`)
+  console.error(
+    `${INDENT}${ansis.green(ARROW)}  ${ansis.bold(normalizePath(file))} ${ansis.dim(event)}`,
+  )
 }
 
 export function fullReload(file: string): void {
