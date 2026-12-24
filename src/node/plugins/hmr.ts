@@ -3,7 +3,7 @@ import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import type { ServeOptions } from '../types.ts'
 import * as fs from 'node:fs'
 import * as fsp from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 import { normalizePath } from 'vite'
 import { resolveOriginFromServerOptions } from '../utils/server.ts'
 import { __HMR_SHIM_CODE__, buildVueStubCode } from './utils.ts'
@@ -25,7 +25,6 @@ export interface KirbyupHmrApi {
 
 export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
   let config: ResolvedConfig
-  let entry: string
   let entryId: string
   let devIndexPath: string
   let devStylesheetPath: string
@@ -62,8 +61,7 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
 
     async configResolved(resolvedConfig) {
       config = resolvedConfig
-      entry = resolve(config.root, options.entry)
-      entryId = normalizePath(entry)
+      entryId = normalizePath(resolve(config.root, options.entry))
       devIndexPath = resolve(config.root, options.outDir ?? '', 'index.dev.js')
       devStylesheetPath = resolve(config.root, options.outDir ?? '', 'index.dev.css')
 
@@ -112,7 +110,10 @@ export function kirbyupHmrPlugin(options: ServeOptions): Plugin {
       server.httpServer.once('listening', async () => {
         isListening = true
         try {
-          const entryPath = entry.replace(`${config.root}/`, '')
+          // Vite serves files outside the root below `/@fs/`.
+          const entryPath = entryId.startsWith(`${config.root}/`)
+            ? entryId.slice(config.root.length + 1)
+            : posix.join('@fs', entryId)
           const baseUrl = getDevBaseUrl(server, config)
           const entryUrl = new URL(entryPath, baseUrl).href
           const packageManager = detectPackageManager(config.root)
