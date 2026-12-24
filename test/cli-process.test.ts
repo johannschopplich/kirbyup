@@ -119,25 +119,32 @@ describe('watch builds', () => {
     'src/input.css': '.live { color: red; }',
   }
 
-  it('writes imported CSS to index.dev.css until SIGINT, leaving index.css untouched', async () => {
-    const directory = createDirectory({ ...CSS_PLUGIN, 'index.css': '.shipped{}' })
-    const watchBuild = startWatchBuild(directory)
+  // Windows has no SIGINT to send: Node ends the process before a handler runs.
+  it.skipIf(process.platform === 'win32')(
+    'writes imported CSS to index.dev.css until SIGINT, leaving index.css untouched',
+    async () => {
+      const directory = createDirectory({ ...CSS_PLUGIN, 'index.css': '.shipped{}' })
+      const watchBuild = startWatchBuild(directory)
 
-    try {
-      await vi.waitFor(() => expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true), {
-        timeout: 4_000,
-      })
-      expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
-      // kirbyup installs its SIGINT handler right after printing the watched paths.
-      await vi.waitFor(() => expect(watchBuild.getOutput()).toContain('Watching'), {
-        timeout: 4_000,
-      })
-    } finally {
-      await stopProcess(watchBuild.child)
-    }
+      try {
+        await vi.waitFor(
+          () => expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(true),
+          {
+            timeout: 4_000,
+          },
+        )
+        expect(await fsp.readFile(path.join(directory, 'index.css'), 'utf8')).toBe('.shipped{}')
+        // kirbyup installs its SIGINT handler right after printing the watched paths.
+        await vi.waitFor(() => expect(watchBuild.getOutput()).toContain('Watching'), {
+          timeout: 4_000,
+        })
+      } finally {
+        await stopProcess(watchBuild.child)
+      }
 
-    expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(false)
-  })
+      expect(existsSync(path.join(directory, 'index.dev.css'))).toBe(false)
+    },
+  )
 
   it('removes index.dev.css once the entry stops importing CSS', async () => {
     const directory = createDirectory(CSS_PLUGIN)
@@ -168,6 +175,31 @@ describe('watch builds', () => {
         (match) => match[1]!,
       )
       expect(changedFiles.filter((file) => !/^src[/\\]/.test(file))).toEqual([])
+    } finally {
+      await stopProcess(watchBuild.child)
+    }
+  })
+
+  it('rebuilds with the edited config', async () => {
+    const getConfig = (label: string) =>
+      `export default { vite: { define: { __LABEL__: '"${label}"' } } }`
+    const directory = createDirectory({
+      ...PLUGIN,
+      'src/input.js': 'console.log(__LABEL__)',
+      'kirbyup.config.js': getConfig('initial'),
+    })
+    const watchBuild = startWatchBuild(directory)
+
+    try {
+      await rewriteUntil(
+        path.join(directory, 'kirbyup.config.js'),
+        getConfig('edited'),
+        async () => {
+          expect(await fsp.readFile(path.join(directory, 'index.dev.js'), 'utf8')).toContain(
+            'edited',
+          )
+        },
+      )
     } finally {
       await stopProcess(watchBuild.child)
     }
@@ -210,6 +242,36 @@ describe('dev server', () => {
     } finally {
       await stopProcess(devServer.child)
       await new Promise((resolve) => blocker.close(resolve))
+    }
+  })
+
+  it('points index.dev.js at the served entry', async () => {
+    const directory = createDirectory(PLUGIN)
+    const devServer = await startDevServer(directory, [])
+
+    try {
+      const entryUrl = await readDevEntryUrl(directory)
+      expect(new URL(entryUrl).pathname).toBe('/src/input.js')
+      expect(await fetchText(entryUrl)).toContain('kirbyup/test')
+    } finally {
+      await stopProcess(devServer.child)
+    }
+  })
+
+  it('points index.dev.js at a served entry outside the project root', async () => {
+    const root = createDirectory({
+      // Marks the workspace root, below which Vite serves files.
+      'pnpm-workspace.yaml': 'packages: ["*"]',
+      'plugin/package.json': PLUGIN['package.json']!,
+      'shared/input.js': PLUGIN['src/input.js']!,
+    })
+    const directory = path.join(root, 'plugin')
+    const devServer = await startDevServer(directory, [], '../shared/input.js')
+
+    try {
+      expect(await fetchText(await readDevEntryUrl(directory))).toContain('kirbyup/test')
+    } finally {
+      await stopProcess(devServer.child)
     }
   })
 
@@ -258,8 +320,24 @@ function startWatchBuild(
 async function startDevServer(
   cwd: string,
   args: string[],
+  entry = 'src/input.js',
 ): Promise<{ child: ChildProcess; getOutput: () => string }> {
-  return startCli(cwd, ['dev', 'src/input.js', '--port', String(await findFreePort()), ...args])
+  return startCli(cwd, ['dev', entry, '--port', String(await findFreePort()), ...args])
+}
+
+async function readDevEntryUrl(directory: string): Promise<string> {
+  return vi.waitFor(
+    async () => {
+      const devIndex = await fsp.readFile(path.join(directory, 'index.dev.js'), 'utf8')
+      return devIndex.match(/import\("([^"]+)"\)/)![1]!
+    },
+    { timeout: 4_000 },
+  )
+}
+
+async function fetchText(url: string): Promise<string> {
+  const response = await fetch(url)
+  return response.text()
 }
 
 function startCli(cwd: string, args: string[]): { child: ChildProcess; getOutput: () => string } {
