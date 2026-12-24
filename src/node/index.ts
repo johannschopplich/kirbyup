@@ -234,8 +234,6 @@ export async function build(options: BuildOptions): Promise<void> {
 
   const watchPaths = options.watch === true ? dirname(options.entry) : toArray(options.watch)
 
-  output.watching(toArray(watchPaths))
-
   const watcher = watch(watchPaths, {
     ignoreInitial: true,
     ignorePermissionErrors: true,
@@ -268,6 +266,8 @@ export async function build(options: BuildOptions): Promise<void> {
   }
   process.once('SIGINT', onShutdown)
   process.once('SIGTERM', onShutdown)
+
+  output.watching(toArray(watchPaths))
 
   if (configFile) watcher.add(configFile)
 
